@@ -32,6 +32,11 @@ public class Program
         builder.Services.AddScoped<IMeasurementsRepo, MeasurementsRepoDbEfCore>();
 
         builder.Services.AddControllers();
+
+        // --Swagger
+        builder.Services.AddEndpointsApiExplorer();
+        builder.Services.AddSwaggerGen();
+
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
 
@@ -39,6 +44,10 @@ public class Program
         //builder.Services.AddHostedService<MockDataFeedService>();
 
         var app = builder.Build();
+
+        // --Swagger pt 2
+        app.UseSwagger();
+        app.UseSwaggerUI();
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())

@@ -20,6 +20,11 @@ public class MeasurementsRepoDbEfCore : IMeasurementsRepo
         return measurement;
     }
 
+    public Measurement? DeleteMeasurement(int id)
+    {
+        throw new NotImplementedException();
+    }
+
     public IEnumerable<Measurement> GetAllMeasurements()
     {
         return _context.Measurements.ToList();
@@ -28,5 +33,23 @@ public class MeasurementsRepoDbEfCore : IMeasurementsRepo
     public Measurement? GetMeasurementById(int id)
     {
         return _context.Measurements.FirstOrDefault(m => m.Id == id);
+    }
+
+    public Measurement? UpdateMeasurement(int id, Measurement value)
+    {
+        if (value == null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+        Measurement? measurement = GetMeasurementById(id);
+        if (measurement == null)
+        {
+            return null;
+        }
+        measurement.Time = value.Time;
+        measurement.Temperature = value.Temperature;
+        measurement.Humidity = value.Humidity;
+        _context.SaveChanges();
+        return measurement;
     }
 }

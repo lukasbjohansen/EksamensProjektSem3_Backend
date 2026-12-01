@@ -57,14 +57,37 @@ namespace restApi.Controllers
 
         // PUT api/<MeasurementsController>/5
         [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public ActionResult Put(int id, [FromBody] Measurement value)
         {
+            if (value == null)
+            {
+                return BadRequest();
+            }
+            Measurement? measurement = _measurementService.GetMeasurementById(id);
+            if (measurement == null)
+            {
+                return NotFound();
+            }
+            return Ok(_measurementService.UpdateMeasurement(id, value));
+
         }
 
         // DELETE api/<MeasurementsController>/5
         [HttpDelete("{id}")]
-        public void Delete(int id)
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult Delete(int id)
         {
+            Measurement? measurement = _measurementService.GetMeasurementById(id);
+            if (measurement == null)
+            {
+                return NotFound();
+            }
+            _measurementService.DeleteMeasurement(id);
+            return Ok();
         }
     }
 }
