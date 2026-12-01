@@ -6,18 +6,19 @@ namespace xUnitTests;
 public class MeasurementRepoTests
 {
     private IMeasurementsRepo _measurementsRepo;
+    private MeasurementsDbContext _dbContext;
 
     public MeasurementRepoTests()
     {
         //var optionsBuilder = new DbContextOptionsBuilder<MeasurementsDbContext>();
-        //// https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets
-        //optionsBuilder.UseSqlServer(Secret.ConnectionString);
-        //// connection string structure
-        ////   "Data Source=mssql7.unoeuro.com;Initial Catalog=FROM simply.com;Persist Security Info=True;User ID=FROM simply.com;Password=DB PASSWORD FROM simply.com;TrustServerCertificate=True"
+        ////// https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets
+        ////optionsBuilder.UseSqlServer(Secret.ConnectionString);
+        ////// connection string structure
+        //////   "Data Source=mssql7.unoeuro.com;Initial Catalog=FROM simply.com;Persist Security Info=True;User ID=FROM simply.com;Password=DB PASSWORD FROM simply.com;TrustServerCertificate=True"
         //MeasurementsDbContext _dbContext = new(optionsBuilder.Options);
-        //// clean database table: remove all rows
+        ////// clean database table: remove all rows
         //_dbContext.Database.ExecuteSqlRaw("TRUNCATE TABLE dbo.Measurements");
-        //_measurementsRepo = new MeasurementsRepoDbEfCore(_dbContext);
+        _measurementsRepo = new MeasurementsRepoDbEfCore(_dbContext);
     }
 
 
@@ -43,4 +44,20 @@ public class MeasurementRepoTests
         //Assert.Equal(1, result.Id);
         //Assert.Equal(1, _measurementsRepo.Count);
     }
+
+    [Fact]
+    public void GetAllMeasurements()
+    {
+        //Arrange
+        
+        //Act
+
+        var result = _measurementsRepo.GetAllMeasurements();
+
+        //Assert
+        Assert.Equal(2, result.Count());
+        Assert.NotNull(result);
+    }
+
+
 }
