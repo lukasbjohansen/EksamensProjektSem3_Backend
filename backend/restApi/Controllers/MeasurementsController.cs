@@ -19,13 +19,13 @@ namespace restApi.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        public ActionResult<IEnumerable<Measurement>> Get()
+        public ActionResult<IEnumerable<Measurement>> Get([FromHeader] int? startTime = null, [FromHeader]int? endTime = null, [FromHeader] string? sortBy = null)
         {
             if (_measurementService.Count == 0)
             {
                 return NoContent();
             }
-            return Ok(_measurementService.GetAllMeasurements());
+            return Ok(_measurementService.GetAllMeasurements(startTime, endTime, sortBy));
         }
 
         // GET api/<MeasurementsController>/5
