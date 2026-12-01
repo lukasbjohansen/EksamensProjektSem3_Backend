@@ -22,7 +22,14 @@ public class MeasurementsRepoDbEfCore : IMeasurementsRepo
 
     public Measurement? DeleteMeasurement(int id)
     {
-        throw new NotImplementedException();
+        Measurement? measurement = GetMeasurementById(id);
+        if (measurement == null)
+        {
+            return null;
+        }
+        _context.Measurements.Remove(measurement);
+        _context.SaveChanges();
+        return measurement;
     }
 
     public IEnumerable<Measurement> GetAllMeasurements()
