@@ -1,7 +1,5 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
+
 using restApi.Services;
-using System.Text;
 
 namespace restApi;
 
@@ -12,31 +10,6 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-
-        // --JWT Authentication
-        var jwtSettings = builder.Configuration.GetSection("Jwt");
-        var key = Encoding.ASCII.GetBytes(jwtSettings["Key"]!);
-
-        builder.Services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-        .AddJwtBearer(options =>
-        {
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                ValidIssuer = jwtSettings["Issuer"],
-                ValidAudience = jwtSettings["Audience"],
-                IssuerSigningKey = new SymmetricSecurityKey(key)
-            };
-        });
-
-        builder.Services.AddAuthorization();
 
         // Add services to the container.
 
@@ -52,6 +25,8 @@ public class Program
 
 
         builder.Services.AddControllers();
+        // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+        builder.Services.AddOpenApi();
 
         // --Dependency Injection
         builder.Services.AddSingleton<MeasurementsRepoList>(new MeasurementsRepoList());
@@ -60,14 +35,16 @@ public class Program
 
         var app = builder.Build();
 
+        // Configure the HTTP request pipeline.
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapOpenApi();
+        }
+
         // --CORS part 2
         app.UseCors(Policy);
 
         app.UseAuthorization();
-
-        // --JWT Authentication part 2
-        app.UseAuthentication(); // Checks "Who are you?"
-        app.UseAuthorization();  // Checks "Are you allowed to be here?"
 
 
         app.MapControllers();
