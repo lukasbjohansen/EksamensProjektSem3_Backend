@@ -108,8 +108,6 @@ public class Program
         // --CORS part 2
         app.UseCors(Policy);
 
-        app.UseAuthorization();
-
         // --JWT Authentication part 2
         app.UseAuthentication(); // Checks "Who are you?"
         app.UseAuthorization();  // Checks "Are you allowed to be here?"
