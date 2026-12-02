@@ -10,9 +10,43 @@
             _measurements = new List<Measurement>();
         }
 
-        public IEnumerable<Measurement> GetAllMeasurements()
+        public IEnumerable<Measurement> GetAllMeasurements(int? startTime = null, int? endTime = null, string? sortBy = null)
         {
-            return _measurements.AsReadOnly();
+            var query = _measurements.AsQueryable();
+
+            if (startTime.HasValue)
+            {
+                query = query.Where(m => m.Time >= startTime.Value);
+            }
+
+            if (endTime.HasValue)
+            {
+                query = query.Where(m => m.Time <= endTime.Value);
+            }
+
+            switch (sortBy)
+            {
+                case "time" or "timeasc":
+                    query = query.OrderBy(m => m.Time);
+                    break;
+                case "timedesc":
+                    query = query.OrderByDescending(m => m.Time);
+                    break;
+                case "temperature" or "temparatureasc":
+                    query = query.OrderBy(m => m.Temperature);
+                    break;
+                case "temperaturedesc":
+                    query = query.OrderByDescending(m => m.Temperature);
+                    break;
+                case "humidity" or "humidityasc":
+                    query = query.OrderBy(m => m.Humidity);
+                    break;
+                case "humiditydesc":
+                    query = query.OrderByDescending(m => m.Humidity);
+                    break;
+            }
+
+            return query.ToList();
         }
 
         public Measurement? GetMeasurementById(int id)
