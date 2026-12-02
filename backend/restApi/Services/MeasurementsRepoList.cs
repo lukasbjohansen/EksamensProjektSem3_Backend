@@ -7,6 +7,7 @@
         public int Count { get { return _measurements.Count; } }
         public MeasurementsRepoList()
         {
+            _measurements = new List<Measurement>();
         }
 
         public IEnumerable<Measurement> GetAllMeasurements()
@@ -30,6 +31,32 @@
             return measurement;
         }
 
+        public Measurement? UpdateMeasurement(int id, Measurement value)
+        {
+            if (value == null)
+            {
+                throw new ArgumentNullException(nameof(value));
+            }
+            Measurement? existingMeasurement = GetMeasurementById(id);
+            if (existingMeasurement == null)
+            {
+                return null;
+            }
+            existingMeasurement.Time = value.Time;
+            existingMeasurement.Temperature = value.Temperature;
+            existingMeasurement.Humidity = value.Humidity;
+            return existingMeasurement;
+        }
 
+        public Measurement? DeleteMeasurement(int id)
+        {
+            Measurement? existingMeasurement = GetMeasurementById(id);
+            if (existingMeasurement == null)
+            {
+                return null;
+            }
+            _measurements.Remove(existingMeasurement);
+            return existingMeasurement;
+        }
     }
 }

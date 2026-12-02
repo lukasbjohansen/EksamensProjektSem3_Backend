@@ -7,4 +7,6 @@ public interface IMeasurementsRepo
     Measurement AddMeasurement(Measurement measurement);
     IEnumerable<Measurement> GetAllMeasurements();
     Measurement? GetMeasurementById(int id);
+    Measurement? UpdateMeasurement(int id, Measurement value);
+    Measurement? DeleteMeasurement(int id);
 }
