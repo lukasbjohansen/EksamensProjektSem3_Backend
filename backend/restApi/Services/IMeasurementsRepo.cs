@@ -5,7 +5,7 @@ public interface IMeasurementsRepo
     int Count { get; }
 
     Measurement AddMeasurement(Measurement measurement);
-    IEnumerable<Measurement> GetAllMeasurements();
+    IEnumerable<Measurement> GetAllMeasurements(int? startTime = null, int? endTime = null, string? sortBy = null);
     Measurement? GetMeasurementById(int id);
     Measurement? UpdateMeasurement(int id, Measurement value);
     Measurement? DeleteMeasurement(int id);
