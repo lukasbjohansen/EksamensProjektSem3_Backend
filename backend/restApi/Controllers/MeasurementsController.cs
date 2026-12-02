@@ -41,6 +41,28 @@ namespace restApi.Controllers
             }
             return Ok(measurement);
         }
+		// GET api/Measurements/statistics
+		[HttpGet("statistics")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status204NoContent)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		public ActionResult<MeasurementStatistics> GetStatistics(int startTime, int endTime)
+		{
+			if (startTime > endTime)
+			{
+				return BadRequest("Starttidspunktet skal være før sluttidspunktet.");
+			}
+
+			MeasurementStatistics? statistics =
+				_measurementService.GetStatisticsByPeriod(startTime, endTime);
+
+			if (statistics == null)
+			{
+				return NoContent();
+			}
+
+			return Ok(statistics);
+		}
 
         // POST api/<MeasurementsController>
         [HttpPost]
@@ -96,5 +118,7 @@ namespace restApi.Controllers
             _measurementService.DeleteMeasurement(id);
             return Ok();
         }
+
+
     }
 }
