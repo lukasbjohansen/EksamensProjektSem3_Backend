@@ -400,3 +400,4 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 backend/restApi/Secret.cs
+/backend/restApi/secret/Secret.cs
