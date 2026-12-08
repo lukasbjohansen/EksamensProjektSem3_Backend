@@ -19,13 +19,26 @@ namespace restApi.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        public ActionResult<IEnumerable<Measurement>> Get([FromHeader] int? startTime = null, [FromHeader]int? endTime = null, [FromHeader] string? sortBy = null)
+        public ActionResult<IEnumerable<Measurement>> Get(
+    [FromHeader] int? startTime = null,
+    [FromHeader] string? timespan = null,
+    [FromHeader] string? sortBy = null)
         {
-            if (_measurementService.Count == 0)
+            try
             {
-                return NoContent();
+                var measurements = _measurementService.GetAllMeasurements(startTime, timespan, sortBy).ToList();
+
+                if (measurements.Count == 0)
+                {
+                    return NoContent();
+                }
+
+                return Ok(measurements);
             }
-            return Ok(_measurementService.GetAllMeasurements(startTime, endTime, sortBy));
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         // GET api/<MeasurementsController>/5
@@ -41,28 +54,6 @@ namespace restApi.Controllers
             }
             return Ok(measurement);
         }
-		// GET api/Measurements/statistics
-		[HttpGet("statistics")]
-		[ProducesResponseType(StatusCodes.Status200OK)]
-		[ProducesResponseType(StatusCodes.Status204NoContent)]
-		[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		public ActionResult<MeasurementStatistics> GetStatistics(int startTime, int endTime)
-		{
-			if (startTime > endTime)
-			{
-				return BadRequest("Starttidspunktet skal være før sluttidspunktet.");
-			}
-
-			MeasurementStatistics? statistics =
-				_measurementService.GetStatisticsByPeriod(startTime, endTime);
-
-			if (statistics == null)
-			{
-				return NoContent();
-			}
-
-			return Ok(statistics);
-		}
 
         // POST api/<MeasurementsController>
         [HttpPost]
