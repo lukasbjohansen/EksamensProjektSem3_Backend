@@ -3,18 +3,17 @@
 public class MeasurementsRepoDbEfCore : IMeasurementsRepo
 {
     private readonly MeasurementsDbContext _context;
+
     public MeasurementsRepoDbEfCore(MeasurementsDbContext context)
     {
         _context = context;
     }
-    public int Count { get { return _context.Measurements.Count(); } }
+
+    public int Count => _context.Measurements.Count();
 
     public Measurement AddMeasurement(Measurement measurement)
     {
-        if (measurement == null)
-        {
-            throw new ArgumentNullException(nameof(measurement));
-        }
+        ArgumentNullException.ThrowIfNull(measurement);
         _context.Measurements.Add(measurement);
         _context.SaveChanges();
         return measurement;
@@ -27,14 +26,102 @@ public class MeasurementsRepoDbEfCore : IMeasurementsRepo
         {
             return null;
         }
+
         _context.Measurements.Remove(measurement);
         _context.SaveChanges();
         return measurement;
     }
 
-    public IEnumerable<Measurement> GetAllMeasurements(int? startTime = null, int? endTime = null, string? sortBy = null)
+    private static Measurement GetMedian(IReadOnlyList<Measurement> measurements)
     {
-        //Apply filtering based on startDate and endDate
+        var sorted = measurements.OrderBy(m => m.Temperature).ToList();
+        int count = sorted.Count;
+
+        if (count % 2 == 0)
+        {
+            return new Measurement
+            {
+                Temperature = (sorted[count / 2 - 1].Temperature + sorted[count / 2].Temperature) / 2,
+                Humidity = (sorted[count / 2 - 1].Humidity + sorted[count / 2].Humidity) / 2
+            };
+        }
+
+        return sorted[count / 2];
+    }
+
+    private static IEnumerable<Measurement> GetMediansByPeriod(IEnumerable<Measurement> measurements, string timespan)
+    {
+        List<Measurement> materialised = measurements.ToList();
+        if (materialised.Count == 0)
+        {
+            yield break;
+        }
+
+        string normalized = timespan.ToLower().Trim();
+        switch (normalized)
+        {
+            case "day":
+                for (int hour = 0; hour < 24; hour++)
+                {
+                    var group = materialised
+                        .Where(m => DateTimeOffset.FromUnixTimeSeconds(m.Time).Hour == hour)
+                        .ToList();
+                    if (group.Count > 0)
+                    {
+                        yield return GetMedian(group);
+                    }
+                }
+                break;
+
+            case "week":
+                for (int dayOfWeek = 0; dayOfWeek < 7; dayOfWeek++)
+                {
+                    var group = materialised
+                        .Where(m => (int)DateTimeOffset.FromUnixTimeSeconds(m.Time).DayOfWeek == dayOfWeek)
+                        .ToList();
+                    if (group.Count > 0)
+                    {
+                        yield return GetMedian(group);
+                    }
+                }
+                break;
+
+            case "month":
+                var firstDate = DateTimeOffset.FromUnixTimeSeconds(materialised[0].Time);
+                int daysInMonth = DateTime.DaysInMonth(firstDate.Year, firstDate.Month);
+                for (int day = 1; day <= daysInMonth; day++)
+                {
+                    var group = materialised
+                        .Where(m => DateTimeOffset.FromUnixTimeSeconds(m.Time).Day == day)
+                        .ToList();
+                    if (group.Count > 0)
+                    {
+                        yield return GetMedian(group);
+                    }
+                }
+                break;
+
+            case "year":
+                for (int month = 1; month <= 12; month++)
+                {
+                    var group = materialised
+                        .Where(m => DateTimeOffset.FromUnixTimeSeconds(m.Time).Month == month)
+                        .ToList();
+                    if (group.Count > 0)
+                    {
+                        yield return GetMedian(group);
+                    }
+                }
+                break;
+
+            default:
+                throw new ArgumentException("Invalid timespan. Valid values are: day, week, month, year.", nameof(timespan));
+        }
+    }
+
+    public IEnumerable<Measurement> GetAllMeasurements(int? startTime = null, string? timespan = null, string? sortBy = null)
+    {
+        timespan ??= "day";
         IQueryable<Measurement> query = _context.Measurements.AsQueryable();
 
         if (startTime.HasValue)
@@ -42,80 +129,44 @@ public class MeasurementsRepoDbEfCore : IMeasurementsRepo
             query = query.Where(m => m.Time >= startTime.Value);
         }
 
-        if (endTime.HasValue)
+        IEnumerable<Measurement> results = query;
+
+        if (!string.IsNullOrWhiteSpace(timespan))
         {
-            query = query.Where(m => m.Time <= endTime.Value);
+            results = GetMediansByPeriod(results, timespan);
         }
 
-        if (!string.IsNullOrEmpty(sortBy))
+        if (!string.IsNullOrWhiteSpace(sortBy))
         {
-            switch (sortBy.ToLower().Trim())
+            results = sortBy.ToLower().Trim() switch
             {
-                case "time" or "timeasc":
-                    query = query.OrderBy(m => m.Time);
-                    break;
-                case "timedesc":
-                    query = query.OrderByDescending(m => m.Time);
-                    break;
-                case "temperature" or "temparatureasc":
-                    query = query.OrderBy(m => m.Temperature);
-                    break;
-                case "temperaturedesc":
-                    query = query.OrderByDescending(m => m.Temperature);
-                    break;
-                case "humidity" or "humidityasc":
-                    query = query.OrderBy(m => m.Humidity);
-                    break;
-                case "humiditydesc":
-                    query = query.OrderByDescending(m => m.Humidity);
-                    break;
-            }
+                "time" or "timeasc" => results.OrderBy(m => m.Time),
+                "timedesc" => results.OrderByDescending(m => m.Time),
+                "temperature" or "temperatureasc" or "temparatureasc" => results.OrderBy(m => m.Temperature),
+                "temperaturedesc" => results.OrderByDescending(m => m.Temperature),
+                "humidity" or "humidityasc" => results.OrderBy(m => m.Humidity),
+                "humiditydesc" => results.OrderByDescending(m => m.Humidity),
+                _ => results
+            };
         }
-        return query.ToList();
+
+        return results.ToList();
     }
 
-	public IEnumerable<Measurement> GetMeasurementsByPeriod(int startTime, int endTime)
-	{
-		return _context.Measurements
-			.Where(m => m.Time >= startTime && m.Time <= endTime)
-			.ToList();
-	}
-	public MeasurementStatistics? GetStatisticsByPeriod(int startTime, int endTime)
-	{
-		var measurements = GetMeasurementsByPeriod(startTime, endTime).ToList();
-
-		if (!measurements.Any())
-		{
-			return null;
-		}
-
-		return new MeasurementStatistics
-		{
-			MinTemperature = measurements.Min(m => m.Temperature),
-			MaxTemperature = measurements.Max(m => m.Temperature),
-			AverageTemperature = measurements.Average(m => m.Temperature),
-
-			MinHumidity = measurements.Min(m => m.Humidity),
-			MaxHumidity = measurements.Max(m => m.Humidity),
-			AverageHumidity = measurements.Average(m => m.Humidity)
-		};
-	}
-	public Measurement? GetMeasurementById(int id)
+    public Measurement? GetMeasurementById(int id)
     {
         return _context.Measurements.FirstOrDefault(m => m.Id == id);
     }
 
     public Measurement? UpdateMeasurement(int id, Measurement value)
     {
-        if (value == null)
-        {
-            throw new ArgumentNullException(nameof(value));
-        }
+        ArgumentNullException.ThrowIfNull(value);
         Measurement? measurement = GetMeasurementById(id);
         if (measurement == null)
         {
             return null;
         }
+
         measurement.Time = value.Time;
         measurement.Temperature = value.Temperature;
         measurement.Humidity = value.Humidity;
