@@ -41,6 +41,14 @@ namespace restApi.Controllers
             }
         }
 
+        // GET: api/<MeasurementsController>/dates
+        [HttpGet("dates")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public ActionResult<IEnumerable<Measurement>> GetDates()
+        {
+            return Ok(_measurementService.GetDailyMedians());
+        }
+
         // GET api/<MeasurementsController>/5
         [HttpGet("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
