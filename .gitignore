@@ -402,3 +402,4 @@ FodyWeavers.xsd
 backend/restApi/Secret.cs
 /backend/restApi/secret/Secret.cs
 /backend/restApi/Secrets.cs
+backend/restApi/appsettings.json
