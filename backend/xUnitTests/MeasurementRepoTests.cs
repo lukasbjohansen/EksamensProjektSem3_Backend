@@ -11,25 +11,10 @@ public class MeasurementRepoTests
 
     public MeasurementRepoTests()
     {
-        //var optionsBuilder = new DbContextOptionsBuilder<MeasurementsDbContext>();
-        //// https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets
-        //optionsBuilder.UseSqlServer(Secret.ConnectionString);
-        //// connection string structure
-        ////   "Data Source=mssql7.unoeuro.com;Initial Catalog=FROM simply.com;Persist Security Info=True;User ID=FROM simply.com;Password=DB PASSWORD FROM simply.com;TrustServerCertificate=True"
-        //MeasurementsDbContext _dbContext = new(optionsBuilder.Options);
-        //// clean database table: remove all rows
-        //_dbContext.Database.ExecuteSqlRaw("TRUNCATE TABLE dbo.Measurements");
-        //_measurementsRepo = new MeasurementsRepoDbEfCore(_dbContext);
         var optionsBuilder = new DbContextOptionsBuilder<MeasurementsDbContext>();
         optionsBuilder.UseInMemoryDatabase("MeasurementsTestDb");
         _dbContext = new(optionsBuilder.Options);
         _dbContext.Database.EnsureCreated();
-        _measurementsRepo = new MeasurementsRepoDbEfCore(_dbContext);
-        var optionsBuilder = new DbContextOptionsBuilder<MeasurementsDbContext>();
-        // https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets
-        optionsBuilder.UseSqlServer(Secrets.ConnectionString);
-
-        MeasurementsDbContext _dbContext = new(optionsBuilder.Options);
         _measurementsRepo = new MeasurementsRepoDbEfCore(_dbContext);
     }
 
